@@ -1,0 +1,44 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: gateway-service
+  profiles:
+    active: dev
+  cloud:
+    nacos:
+      username: nacos
+      password: nacos
+      discovery:
+        server-addr: 127.0.0.1:8848
+        namespace: mianmianguo
+      config:
+        server-addr: 127.0.0.1:8848
+        file-extension: yaml
+
+    gateway:
+      server:
+        webflux:
+          # 启用 Gateway 功能
+          enabled: true
+          discovery:
+            locator:
+              # 启用服务发现功能
+              enabled: true
+              # 服务名转小写
+              lower-case-service-id: true
+          routes:
+            - id: user-service  # 路由唯一标识
+              uri: lb://user-service  # 目标服务的 URI
+              predicates:
+                - Path=/api/user/** # 断言，匹配以 /api/user/ 开头的路径
+              filters:
+                - StripPrefix=1 # 过滤器，去掉第一个路径前缀（即去掉 /api）
+
+    # Sentinel 网关限流配置
+    sentinel:
+      transport:
+        dashboard: 127.0.0.1:8080
